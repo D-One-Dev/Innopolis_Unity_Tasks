@@ -24,7 +24,14 @@ public class FPSInput : MonoBehaviour
 
     private void Update()
     {
-        Vector2 movement = _input.Player.Move.ReadValue<Vector2>() * movementSpeed;
+        if (GameManager.IsPaused)
+        {
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            return;
+        }
+
+        float multiplier = GetComponentInParent<PlayerCharacter>()?.SpeedMultiplier ?? 1f;
+        Vector2 movement = _input.Player.Move.ReadValue<Vector2>() * movementSpeed * multiplier;
         if (_input.Player.Sprint.ReadValue<float>() > 0f) movement *= 2;
         else if (_crouch) movement /= 2;
         rb.linearVelocity = rb.transform.forward * movement.y + Vector3.up * rb.linearVelocity.y + rb.transform.right * movement.x;

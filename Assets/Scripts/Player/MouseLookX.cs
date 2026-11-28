@@ -19,6 +19,7 @@ public class MouseLookX : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.IsPaused) return;
         float mouseX = _input.Player.Look.ReadValue<Vector2>().x;
 
         _yaw += mouseX * Time.deltaTime * mouseSensX;

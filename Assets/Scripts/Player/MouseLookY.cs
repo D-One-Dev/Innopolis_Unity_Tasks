@@ -19,6 +19,7 @@ public class MouseLookY : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.IsPaused) return;
         float mouseY = _input.Player.Look.ReadValue<Vector2>().y;
 
         _pitch -= mouseY * Time.deltaTime * mouseSensY;

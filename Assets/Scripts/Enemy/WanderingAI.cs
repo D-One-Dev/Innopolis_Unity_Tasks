@@ -26,9 +26,11 @@ public class WanderingAI : MonoBehaviour
     private Rigidbody _rb;
     private float _nextFireTime;
     private PlayerCharacter _player;
+    private float _baseSpeed;
 
     private void Awake()
     {
+        _baseSpeed = speed;
         _yaw = transform.eulerAngles.y;
         _targetYaw = _yaw;
 
@@ -41,11 +43,14 @@ public class WanderingAI : MonoBehaviour
 
     private void Start()
     {
+        if (GameManager.Instance != null) OnSpeedChanged(GameManager.Instance.SpeedMultiplier);
         if (fireballPrefab == null)
         {
             Debug.LogWarning("WanderingAI: fireballPrefab is not assigned, the enemy will not shoot.", this);
         }
     }
+
+    public void OnSpeedChanged(float multiplier) => speed = _baseSpeed * multiplier;
 
     public void SetAlive(bool alive)
     {
