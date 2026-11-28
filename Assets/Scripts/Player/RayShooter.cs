@@ -4,6 +4,9 @@ using UnityEngine;
 public class RayShooter : MonoBehaviour
 {
     [SerializeField] private float indicatorLifetime = 1f;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip hitEnemyClip;
+    [SerializeField] private AudioClip hitEnvironmentClip;
 
     private Camera _cam;
     private InputSystem_Actions _input;
@@ -25,14 +28,23 @@ public class RayShooter : MonoBehaviour
 
     private void Shoot()
     {
+        if (GameManager.IsPaused) return;
+        if (_cam == null) return;
         Ray ray = new Ray(_cam.transform.position, _cam.transform.forward);
 
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
             ReactiveTarget target = hit.transform.gameObject.GetComponentInParent<ReactiveTarget>();
-            if (target != null) target.ReactToHit();
-            else StartCoroutine(SphereIndicator(hit.point));
+            if (target != null) { target.ReactToHit(); PlayShot(hitEnemyClip); }
+            else { StartCoroutine(SphereIndicator(hit.point)); PlayShot(hitEnvironmentClip); }
         }
+        else PlayShot(hitEnvironmentClip);
+    }
+
+    private void PlayShot(AudioClip clip)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayOneShot(audioSource, clip);
+        else if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
     }
 
     private IEnumerator SphereIndicator(Vector3 pos)

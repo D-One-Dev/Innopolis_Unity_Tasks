@@ -16,6 +16,9 @@ public class WanderingAI : MonoBehaviour
     [SerializeField] private float fireInterval = 1.5f;
     [SerializeField] private float sightRange = 20f;
     [SerializeField] private float sightRadius = 0.25f;
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip fireClip;
 
     private bool _isAlive = true;
     private bool _isMoving = true;
@@ -30,6 +33,7 @@ public class WanderingAI : MonoBehaviour
 
     private void Awake()
     {
+        if (audioSource != null) { audioSource.loop = true; audioSource.Play(); }
         _baseSpeed = speed;
         _yaw = transform.eulerAngles.y;
         _targetYaw = _yaw;
@@ -155,6 +159,7 @@ public class WanderingAI : MonoBehaviour
             return;
 
         GameObject fireball = Instantiate(fireballPrefab);
+        PlayFireSound();
         Vector3 spawnPosition = transform.TransformPoint(Vector3.forward * 1.5f);
         fireball.transform.position = spawnPosition;
         
@@ -162,5 +167,11 @@ public class WanderingAI : MonoBehaviour
         fireball.transform.rotation = aimDirection.sqrMagnitude > 0.001f ? Quaternion.LookRotation(aimDirection) : transform.rotation;
 
         _nextFireTime = Time.time + fireInterval;
+    }
+
+    private void PlayFireSound()
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayOneShot(audioSource, fireClip);
+        else if (audioSource != null && fireClip != null) audioSource.PlayOneShot(fireClip);
     }
 }

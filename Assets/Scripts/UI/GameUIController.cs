@@ -20,6 +20,13 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private Slider speedSlider;
     [SerializeField] private TMP_Text speedValueText;
     [SerializeField] private Button closeSettingsButton;
+    [Header("Audio Settings")]
+    [SerializeField] private Slider musicVolumeSlider;
+    [SerializeField] private TMP_Text musicVolumeText;
+    [SerializeField] private Slider globalVolumeSlider;
+    [SerializeField] private TMP_Text globalVolumeText;
+    [SerializeField] private Button[] musicTrackButtons = new Button[3];
+    [SerializeField] private Button stopMusicButton;
 
     private GameManager _gm;
 
@@ -35,6 +42,33 @@ public class GameUIController : MonoBehaviour
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
         if (quitButton != null) quitButton.onClick.AddListener(_gm.QuitGame);
         if (closeSettingsButton != null) closeSettingsButton.onClick.AddListener(CloseSettings);
+        if (AudioManager.Instance != null)
+        {
+            if (musicVolumeSlider != null)
+            {
+                musicVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.MusicVolume);
+                musicVolumeSlider.onValueChanged.AddListener(AudioManager.Instance.SetMusicVolume);
+                musicVolumeSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
+                UpdateMusicVolumeLabel(musicVolumeSlider.value);
+            }
+            if (globalVolumeSlider != null)
+            {
+                globalVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.GlobalVolume);
+                globalVolumeSlider.onValueChanged.AddListener(AudioManager.Instance.SetGlobalVolume);
+                globalVolumeSlider.onValueChanged.AddListener(OnGlobalVolumeChanged);
+                UpdateGlobalVolumeLabel(globalVolumeSlider.value);
+            }
+            for (int i = 0; i < musicTrackButtons.Length; i++)
+            {
+                int track = i;
+                if (musicTrackButtons[i] != null) musicTrackButtons[i].onClick.AddListener(() => AudioManager.Instance?.PlayTrack(track));
+            }
+            if (stopMusicButton != null) stopMusicButton.onClick.AddListener(() => AudioManager.Instance?.StopMusic());
+        }
+
+        Button[] clickableButtons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+        foreach (Button button in clickableButtons)
+            button.onClick.AddListener(() => AudioManager.Instance?.PlayButton());
 
         if (nameInput != null)
         {
@@ -143,9 +177,37 @@ public class GameUIController : MonoBehaviour
         UpdateSpeedLabel(value);
     }
 
+    private void OnMusicVolumeChanged(float value)
+    {
+        if (musicVolumeSlider != null && !Mathf.Approximately(musicVolumeSlider.value, value))
+        {
+            musicVolumeSlider.SetValueWithoutNotify(value);
+        }
+        UpdateMusicVolumeLabel(value);
+    }
+
+    private void OnGlobalVolumeChanged(float value)
+    {
+        if (globalVolumeSlider != null && !Mathf.Approximately(globalVolumeSlider.value, value))
+        {
+            globalVolumeSlider.SetValueWithoutNotify(value);
+        }
+        UpdateGlobalVolumeLabel(value);
+    }
+
     private void UpdateSpeedLabel(float value)
     {
         if (speedValueText != null) speedValueText.text = $"Speed: {value:0.00}";
+    }
+
+    private void UpdateMusicVolumeLabel(float value)
+    {
+        if (musicVolumeText != null) musicVolumeText.text = $"Music volume: {value:0.00}";
+    }
+
+    private void UpdateGlobalVolumeLabel(float value)
+    {
+        if (globalVolumeText != null) globalVolumeText.text = $"Global volume: {value:0.00}";
     }
 
     private void UpdateKills(int kills)

@@ -5,6 +5,8 @@ public class ProjectileShooter : MonoBehaviour
     [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private float launchSpeed = 15f;
     [SerializeField] private float spawnDistance = 1f;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip shotClip;
 
     private Camera _cam;
     private InputSystem_Actions _input;
@@ -33,7 +35,11 @@ public class ProjectileShooter : MonoBehaviour
 
     private void Shoot()
     {
+        if (GameManager.IsPaused) return;
         if (projectilePrefab == null) return;
+        if (_cam == null) return;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayOneShot(audioSource, shotClip);
+        else if (audioSource != null && shotClip != null) audioSource.PlayOneShot(shotClip);
 
         Transform camTransform = _cam.transform;
         GameObject projectile = Instantiate(projectilePrefab, camTransform.position + camTransform.forward * spawnDistance, camTransform.rotation);
